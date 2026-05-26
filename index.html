@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مصطفى عمار | عالم تحت الماء</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;900&family=Playfair+Display:ital,wght@0,700;1,400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --deep: #020b18;
+      --abyss: #040f1f;
+      --ocean: #061a33;
+      --mid: #0a2a4a;
+      --current: #0d3b6e;
+      --surface: #1a5276;
+      --glow: #00d4ff;
+      --glow2: #00ffcc;
+      --gold: #f0c040;
+      --coral: #ff6b6b;
+      --foam: rgba(255,255,255,0.06);
+      --text: #cce8f4;
+      --text-dim: #6b9ab8;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--deep);
+      color: var(--text);
+      font-family: 'Tajawal', sans-serif;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* ─── Custom Cursor ─── */
+    #cursor {
+      position: fixed; width: 12px; height: 12px;
+      background: var(--glow); border-radius: 50%;
+      pointer-events: none; z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: transform 0.1s, opacity 0.3s;
+      box-shadow: 0 0 20px var(--glow), 0 0 40px var(--glow);
+    }
+    #cursor-ring {
+      position: fixed; width: 36px; height: 36px;
+      border: 1px solid rgba(0,212,255,0.4); border-radius: 50%;
+      pointer-events: none; z-index: 9998;
+      transform: translate(-50%, -50%);
+      transition: transform 0.18s ease, width 0.3s, height 0.3s, border-color 0.3s;
+    }
+    body:hover #cursor-ring { opacity: 1; }
+
+    /* ─── Ocean Canvas Background ─── */
+    #ocean-canvas {
+      position: fixed; inset: 0;
+      z-index: 0; pointer-events: none;
+      opacity: 0.45;
+    }
+
+    /* ─── Bubbles ─── */
+    .bubbles-container {
+      position: fixed; inset: 0; z-index: 1; pointer-events: none;
+      overflow: hidden;
+    }
+    .bubble {
+      position: absolute; bottom: -40px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.3), rgba(0,212,255,0.05));
+      border: 1px solid rgba(0,212,255,0.2);
+      animation: rise linear infinite;
+    }
+    @keyframes rise {
+      0%   { transform: translateY(0) translateX(0) scale(1); opacity: 0; }
+      10%  { opacity: 1; }
+      90%  { opacity: 0.6; }
+      100% { transform: translateY(-110vh) translateX(30px) scale(1.1); opacity: 0; }
+    }
+
+    /* ─── Navbar ─── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.2rem 4rem;
+      background: linear-gradient(to bottom, rgba(2,11,24,0.95), transparent);
+      backdrop-filter: blur(2px);
+    }
+    .logo {
+      display: flex; align-items: center; gap: 0.7rem;
+      font-family: 'Playfair Display', serif;
+      font-size: 1.6rem; color: #fff;
+      letter-spacing: 1px;
+    }
+    .logo-icon {
+      width: 38px; height: 38px;
+      background: linear-gradient(135deg, var(--glow), var(--glow2));
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.3rem;
+      box-shadow: 0 0 20px rgba(0,212,255,0.5);
+    }
+    .logo span { color: var(--glow); }
+    nav ul { list-style: none; display: flex; gap: 2.5rem; }
+    nav ul li a {
+      color: var(--text-dim); text-decoration: none;
+      font-size: 0.95rem; font-weight: 500;
+      transition: color 0.3s;
+      position: relative;
+    }
+    nav ul li a::after {
+      content: ''; position: absolute; bottom: -4px; right: 0;
+      width: 0; height: 1px; background: var(--glow);
+      transition: width 0.3s;
+    }
+    nav ul li a:hover { color: var(--glow); }
+    nav ul li a:hover::after { width: 100%; }
+    .nav-cta {
+      background: linear-gradient(135deg, var(--glow), var(--glow2));
+      color: var(--deep) !important;
+      padding: 0.5rem 1.4rem; border-radius: 50px;
+      font-weight: 700 !important;
+      box-shadow: 0 0 20px rgba(0,212,255,0.4);
+      transition: box-shadow 0.3s, transform 0.2s !important;
+    }
+    .nav-cta:hover { box-shadow: 0 0 35px rgba(0,212,255,0.7) !important; transform: translateY(-1px); }
+    .nav-cta::after { display: none !important; }
+
+    /* ─── Hero ─── */
+    .hero {
+      position: relative; z-index: 2;
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center;
+      padding: 8rem 2rem 4rem;
+      overflow: hidden;
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      background: rgba(0,212,255,0.08);
+      border: 1px solid rgba(0,212,255,0.25);
+      color: var(--glow); font-size: 0.82rem; font-weight: 600;
+      padding: 0.4rem 1.2rem; border-radius: 50px;
+      letter-spacing: 2px; text-transform: uppercase;
+      margin-bottom: 2rem;
+      animation: fadeSlideDown 0.8s ease both;
+    }
+    .hero-badge .dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--glow);
+      animation: pulse-dot 2s ease infinite;
+    }
+    @keyframes pulse-dot {
+      0%,100% { box-shadow: 0 0 0 0 rgba(0,212,255,0.6); }
+      50% { box-shadow: 0 0 0 6px rgba(0,212,255,0); }
+    }
+    .hero h1 {
+      font-size: clamp(3rem, 8vw, 7rem);
+      font-weight: 900; line-height: 1.05;
+      letter-spacing: -2px;
+      background: linear-gradient(135deg, #ffffff 0%, var(--glow) 50%, var(--glow2) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: fadeSlideDown 0.9s 0.1s ease both;
+    }
+    .hero-sub {
+      font-size: clamp(1rem, 2.5vw, 1.4rem);
+      color: var(--text-dim); max-width: 600px;
+      margin: 1.5rem auto 3rem; line-height: 1.8;
+      font-weight: 300;
+      animation: fadeSlideDown 0.9s 0.2s ease both;
+    }
+    .hero-actions {
+      display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center;
+      animation: fadeSlideDown 0.9s 0.3s ease both;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--glow), var(--glow2));
+      color: var(--deep); font-weight: 800;
+      font-size: 1rem; padding: 0.9rem 2.5rem;
+      border: none; border-radius: 50px; cursor: pointer;
+      box-shadow: 0 0 30px rgba(0,212,255,0.4), 0 8px 30px rgba(0,0,0,0.4);
+      transition: transform 0.2s, box-shadow 0.2s;
+      font-family: 'Tajawal', sans-serif;
+      text-decoration: none; display: inline-block;
+    }
+    .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 0 50px rgba(0,212,255,0.6), 0 12px 40px rgba(0,0,0,0.5); }
+    .btn-secondary {
+      background: var(--foam); color: var(--text);
+      font-size: 1rem; padding: 0.9rem 2.5rem;
+      border: 1px solid rgba(255,255,255,0.12); border-radius: 50px;
+      cursor: pointer; transition: background 0.3s, border-color 0.3s;
+      font-family: 'Tajawal', sans-serif;
+      text-decoration: none; display: inline-block;
+    }
+    .btn-secondary:hover { background: rgba(255,255,255,0.1); border-color: var(--glow); }
+
+    .hero-stats {
+      display: flex; gap: 4rem; margin-top: 5rem; flex-wrap: wrap; justify-content: center;
+      animation: fadeSlideDown 0.9s 0.4s ease both;
+    }
+    .stat { text-align: center; }
+    .stat-num {
+      font-size: 2.2rem; font-weight: 900;
+      background: linear-gradient(135deg, #fff, var(--glow));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .stat-label { font-size: 0.82rem; color: var(--text-dim); letter-spacing: 1px; margin-top: 0.2rem; }
+
+    /* Scroll indicator */
+    .scroll-hint {
+      position: absolute; bottom: 2.5rem;
+      display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+      color: var(--text-dim); font-size: 0.75rem; letter-spacing: 2px;
+      animation: fadeSlideDown 1s 0.6s ease both;
+    }
+    .scroll-line {
+      width: 1px; height: 50px;
+      background: linear-gradient(to bottom, var(--glow), transparent);
+      animation: scroll-pulse 2s ease infinite;
+    }
+    @keyframes scroll-pulse {
+      0%,100% { opacity: 0.3; transform: scaleY(1); }
+      50% { opacity: 1; transform: scaleY(1.2); }
+    }
+
+    @keyframes fadeSlideDown {
+      from { opacity: 0; transform: translateY(-20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ─── Section shared ─── */
+    section { position: relative; z-index: 2; }
+    .section-header { text-align: center; margin-bottom: 4rem; }
+    .section-tag {
+      display: inline-block;
+      font-size: 0.75rem; letter-spacing: 3px; text-transform: uppercase;
+      color: var(--glow); font-weight: 700; margin-bottom: 1rem;
+    }
+    .section-title {
+      font-size: clamp(2rem, 5vw, 3.5rem); font-weight: 900;
+      line-height: 1.1;
+      background: linear-gradient(135deg, #fff 0%, var(--text) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .section-desc {
+      color: var(--text-dim); max-width: 500px; margin: 1rem auto 0;
+      line-height: 1.8; font-weight: 300;
+    }
+
+    /* ─── Categories Strip ─── */
+    .categories {
+      padding: 2rem 4rem 4rem;
+      display: flex; gap: 1rem;
+      overflow-x: auto; scrollbar-width: none;
+      justify-content: center; flex-wrap: wrap;
+    }
+    .cat-pill {
+      display: flex; align-items: center; gap: 0.5rem;
+      padding: 0.6rem 1.4rem;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 50px; cursor: pointer;
+      font-size: 0.9rem; color: var(--text-dim);
+      transition: all 0.3s; white-space: nowrap;
+      font-family: 'Tajawal', sans-serif;
+    }
+    .cat-pill:hover, .cat-pill.active {
+      background: rgba(0,212,255,0.1);
+      border-color: rgba(0,212,255,0.4);
+      color: var(--glow);
+    }
+    .cat-pill.active { box-shadow: 0 0 20px rgba(0,212,255,0.2); }
+
+    /* ─── Products Grid ─── */
+    .products-section { padding: 3rem 4rem 6rem; }
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.5rem; max-width: 1300px; margin: 0 auto;
+    }
+
+    /* ─── Product Card ─── */
+    .product-card {
+      position: relative; border-radius: 20px;
+      overflow: hidden; cursor: pointer;
+      background: var(--ocean);
+      border: 1px solid rgba(255,255,255,0.06);
+      transition: transform 0.4s cubic-bezier(.25,.8,.25,1), box-shadow 0.4s;
+      group: true;
+    }
+    .product-card::before {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(135deg, transparent 50%, rgba(0,212,255,0.04));
+      opacity: 0; transition: opacity 0.4s; z-index: 1;
+    }
+    .product-card:hover {
+      transform: translateY(-8px) scale(1.01);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 30px rgba(0,212,255,0.12);
+      border-color: rgba(0,212,255,0.2);
+    }
+    .product-card:hover::before { opacity: 1; }
+
+    .card-img-wrap {
+      position: relative; height: 220px; overflow: hidden;
+      background: var(--mid);
+    }
+    .card-img-wrap img {
+      width: 100%; height: 100%; object-fit: cover;
+      transition: transform 0.6s cubic-bezier(.25,.8,.25,1);
+      display: block;
+    }
+    .product-card:hover .card-img-wrap img { transform: scale(1.08); }
+
+    .card-category-badge {
+      position: absolute; top: 12px; right: 12px; z-index: 2;
+      background: rgba(2,11,24,0.75); backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,0.1);
+      color: var(--glow); font-size: 0.72rem; font-weight: 700;
+      padding: 0.3rem 0.8rem; border-radius: 50px;
+      letter-spacing: 1px;
+    }
+    .card-badge-new {
+      position: absolute; top: 12px; left: 12px; z-index: 2;
+      background: linear-gradient(135deg, var(--glow), var(--glow2));
+      color: var(--deep); font-size: 0.68rem; font-weight: 900;
+      padding: 0.25rem 0.7rem; border-radius: 50px;
+      letter-spacing: 1px;
+    }
+
+    .card-overlay {
+      position: absolute; inset: 0; z-index: 3;
+      background: linear-gradient(to top, rgba(2,11,24,0.96) 0%, rgba(2,11,24,0.5) 55%, transparent 100%);
+      display: flex; flex-direction: column; justify-content: flex-end;
+      padding: 1.4rem;
+      opacity: 0; transform: translateY(6px);
+      transition: opacity 0.35s, transform 0.35s;
+    }
+    .product-card:hover .card-overlay { opacity: 1; transform: translateY(0); }
+    .overlay-title { font-size: 1.05rem; font-weight: 700; color: #fff; margin-bottom: 0.35rem; }
+    .overlay-desc { font-size: 0.82rem; color: rgba(255,255,255,0.65); line-height: 1.6; margin-bottom: 0.8rem; }
+    .overlay-cta {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      color: var(--glow); font-size: 0.85rem; font-weight: 700;
+    }
+    .overlay-cta svg { transition: transform 0.2s; }
+    .product-card:hover .overlay-cta svg { transform: translateX(-4px); }
+
+    .card-body { padding: 1.2rem 1.4rem 1.4rem; }
+    .card-title { font-size: 1rem; font-weight: 700; color: #fff; margin-bottom: 0.3rem; }
+    .card-sub { font-size: 0.82rem; color: var(--text-dim); margin-bottom: 0.8rem; }
+    .card-footer { display: flex; align-items: center; justify-content: space-between; }
+    .card-price {
+      font-size: 1.1rem; font-weight: 800;
+      color: var(--glow);
+    }
+    .card-price span { font-size: 0.75rem; color: var(--text-dim); font-weight: 400; }
+    .card-rating { display: flex; align-items: center; gap: 0.3rem; font-size: 0.8rem; color: var(--gold); }
+
+    /* Featured card (larger) */
+    .product-card.featured {
+      grid-column: span 2;
+    }
+    .product-card.featured .card-img-wrap { height: 300px; }
+    @media (max-width: 700px) {
+      .product-card.featured { grid-column: span 1; }
+    }
+
+    /* ─── Modal ─── */
+    .modal-overlay {
+      position: fixed; inset: 0; z-index: 1000;
+      background: rgba(2,11,24,0.88); backdrop-filter: blur(12px);
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.3s;
+      padding: 1rem;
+    }
+    .modal-overlay.open { opacity: 1; pointer-events: all; }
+
+    .modal {
+      background: var(--ocean);
+      border: 1px solid rgba(0,212,255,0.15);
+      border-radius: 24px; overflow: hidden;
+      width: 100%; max-width: 860px; max-height: 90vh;
+      display: grid; grid-template-columns: 1fr 1fr;
+      transform: scale(0.92) translateY(20px);
+      transition: transform 0.35s cubic-bezier(.25,.8,.25,1);
+      box-shadow: 0 40px 100px rgba(0,0,0,0.6), 0 0 60px rgba(0,212,255,0.08);
+    }
+    .modal-overlay.open .modal { transform: scale(1) translateY(0); }
+
+    .modal-img {
+      position: relative; overflow: hidden;
+    }
+    .modal-img img {
+      width: 100%; height: 100%; object-fit: cover;
+      display: block;
+    }
+    .modal-img-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(0,212,255,0.1), transparent);
+    }
+
+    .modal-body {
+      padding: 2.5rem; overflow-y: auto;
+      display: flex; flex-direction: column;
+    }
+    .modal-tag {
+      font-size: 0.72rem; letter-spacing: 2px; text-transform: uppercase;
+      color: var(--glow); font-weight: 700; margin-bottom: 0.8rem;
+    }
+    .modal-title {
+      font-size: 1.8rem; font-weight: 900; color: #fff;
+      line-height: 1.2; margin-bottom: 1rem;
+    }
+    .modal-desc {
+      color: var(--text-dim); line-height: 1.9; font-size: 0.92rem;
+      margin-bottom: 1.5rem; flex: 1;
+    }
+    .modal-specs {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 0.8rem; margin-bottom: 1.8rem;
+    }
+    .spec-item {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 12px; padding: 0.8rem 1rem;
+    }
+    .spec-key { font-size: 0.72rem; color: var(--text-dim); letter-spacing: 1px; margin-bottom: 0.2rem; }
+    .spec-val { font-size: 0.9rem; font-weight: 700; color: #fff; }
+
+    .modal-price-row {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 1.2rem;
+    }
+    .modal-price { font-size: 2rem; font-weight: 900; color: var(--glow); }
+    .modal-stock {
+      display: flex; align-items: center; gap: 0.4rem;
+      font-size: 0.8rem; color: var(--glow2);
+    }
+    .stock-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--glow2); animation: pulse-dot 2s infinite; }
+
+    .modal-actions { display: flex; gap: 0.8rem; }
+    .modal-btn-main {
+      flex: 1; background: linear-gradient(135deg, var(--glow), var(--glow2));
+      color: var(--deep); font-weight: 800; font-size: 0.95rem;
+      padding: 0.85rem; border: none; border-radius: 14px;
+      cursor: pointer; font-family: 'Tajawal', sans-serif;
+      transition: box-shadow 0.2s, transform 0.2s;
+    }
+    .modal-btn-main:hover { box-shadow: 0 0 30px rgba(0,212,255,0.5); transform: translateY(-2px); }
+    .modal-btn-sec {
+      width: 48px; height: 48px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 14px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--text); font-size: 1.1rem;
+      transition: background 0.3s;
+    }
+    .modal-btn-sec:hover { background: rgba(255,255,255,0.12); color: var(--coral); }
+
+    .modal-close {
+      position: absolute; top: 1.2rem; left: 1.2rem; z-index: 10;
+      width: 36px; height: 36px;
+      background: rgba(2,11,24,0.7); backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 50%; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--text-dim); font-size: 1rem;
+      transition: color 0.2s, border-color 0.2s;
+    }
+    .modal-close:hover { color: #fff; border-color: rgba(255,255,255,0.3); }
+
+    @media (max-width: 640px) {
+      .modal { grid-template-columns: 1fr; }
+      .modal-img { height: 220px; }
+    }
+
+    /* ─── Features strip ─── */
+    .features { padding: 6rem 4rem; background: var(--abyss); }
+    .features-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 2rem; max-width: 1100px; margin: 0 auto;
+    }
+    .feature-card {
+      text-align: center; padding: 2rem 1.5rem;
+      background: rgba(255,255,255,0.025);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 20px;
+      transition: border-color 0.3s, transform 0.3s;
+    }
+    .feature-card:hover { border-color: rgba(0,212,255,0.25); transform: translateY(-4px); }
+    .feature-icon {
+      font-size: 2.2rem; margin-bottom: 1rem;
+      filter: drop-shadow(0 0 10px rgba(0,212,255,0.4));
+    }
+    .feature-title { font-size: 1rem; font-weight: 700; color: #fff; margin-bottom: 0.5rem; }
+    .feature-desc { font-size: 0.85rem; color: var(--text-dim); line-height: 1.7; }
+
+    /* ─── CTA Section ─── */
+    .cta-section {
+      padding: 7rem 4rem;
+      text-align: center;
+      background: radial-gradient(ellipse at center, rgba(0,212,255,0.07) 0%, transparent 70%);
+    }
+    .cta-title {
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      font-weight: 900; color: #fff; margin-bottom: 1.2rem;
+    }
+    .cta-desc { color: var(--text-dim); max-width: 480px; margin: 0 auto 2.5rem; line-height: 1.8; }
+
+    /* ─── Footer ─── */
+    footer {
+      padding: 2.5rem 4rem;
+      border-top: 1px solid rgba(255,255,255,0.06);
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 1rem;
+      color: var(--text-dim); font-size: 0.85rem;
+    }
+
+    /* ─── Scan line effect ─── */
+    body::after {
+      content: '';
+      position: fixed; inset: 0; z-index: 50; pointer-events: none;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0,0,0,0.015) 2px,
+        rgba(0,0,0,0.015) 4px
+      );
+    }
+
+    /* ─── Glow orbs ─── */
+    .orb {
+      position: fixed; border-radius: 50%;
+      filter: blur(80px); pointer-events: none; z-index: 0;
+    }
+    .orb-1 {
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(0,212,255,0.06), transparent 70%);
+      top: -200px; right: -200px;
+    }
+    .orb-2 {
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, rgba(0,255,204,0.04), transparent 70%);
+      bottom: 20%; left: -150px;
+    }
+
+    @media (max-width: 900px) {
+      nav { padding: 1rem 1.5rem; }
+      nav ul { display: none; }
+      .products-section, .features, .cta-section, footer { padding-left: 1.5rem; padding-right: 1.5rem; }
+      .categories { padding: 1rem 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Cursor -->
+  <div id="cursor"></div>
+  <div id="cursor-ring"></div>
+
+  <!-- Orbs -->
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+
+  <!-- Ocean canvas -->
+  <canvas id="ocean-canvas"></canvas>
+
+  <!-- Bubbles -->
+  <div class="bubbles-container" id="bubbles"></div>
+
+  <!-- ─── NAVBAR ─── -->
+  <nav>
+    <div class="logo">
+      <div class="logo-icon">🐟</div>
+      مصطفى<span>عمار</span>
+    </div>
+    <ul>
+      <li><a href="#products">المنتجات</a></li>
+      <li><a href="#features">مميزاتنا</a></li>
+      <li><a href="#contact">تواصل معنا</a></li>
+      <li><a href="#contact" class="nav-cta">اطلب الآن</a></li>
+    </ul>
+  </nav>
+
+  <!-- ─── HERO ─── -->
+  <section class="hero">
+    <div class="hero-badge"><div class="dot"></div>محل الأسماك الأول في المنطقة</div>
+    <h1>عالمٌ بأكمله<br>تحت الماء</h1>
+    <p class="hero-sub">اكتشف أنواعاً نادرة من الأسماك الزينة، الأحواض الفاخرة، والمعدات الاحترافية — كل ما تحتاجه في مكان واحد.</p>
+    <div class="hero-actions">
+      <a href="#products" class="btn-primary">تصفّح المنتجات</a>
+      <a href="#contact" class="btn-secondary">تواصل معنا</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><div class="stat-num">+200</div><div class="stat-label">نوع من الأسماك</div></div>
+      <div class="stat"><div class="stat-num">+50</div><div class="stat-label">نوع حوض وأدوات</div></div>
+      <div class="stat"><div class="stat-num">٥★</div><div class="stat-label">تقييم العملاء</div></div>
+    </div>
+    <div class="scroll-hint">
+      <span>اكتشف</span>
+      <div class="scroll-line"></div>
+    </div>
+  </section>
+
+  <!-- ─── CATEGORIES ─── -->
+  <div class="categories">
+    <button class="cat-pill active" onclick="filterCat('all')">🌊 الكل</button>
+    <button class="cat-pill" onclick="filterCat('tropical')">🐠 أسماك استوائية</button>
+    <button class="cat-pill" onclick="filterCat('freshwater')">💧 أسماك مياه عذبة</button>
+    <button class="cat-pill" onclick="filterCat('marine')">🌊 أسماك بحرية</button>
+    <button class="cat-pill" onclick="filterCat('tank')">🪣 أحواض</button>
+    <button class="cat-pill" onclick="filterCat('equipment')">⚙️ معدات</button>
+    <button class="cat-pill" onclick="filterCat('food')">🦐 أغذية</button>
+  </div>
+
+  <!-- ─── PRODUCTS ─── -->
+  <section class="products-section" id="products">
+    <div class="section-header">
+      <div class="section-tag">🐡 مجموعتنا المميزة</div>
+      <h2 class="section-title">اختر من أفضل المنتجات</h2>
+      <p class="section-desc">كل منتج تم اختياره بعناية لضمان أعلى جودة وأجمل مظهر لحوضك</p>
+    </div>
+    <div class="products-grid" id="products-grid">
+      <!-- Cards injected by JS -->
+    </div>
+  </section>
+
+  <!-- ─── FEATURES ─── -->
+  <section class="features" id="features">
+    <div class="section-header">
+      <div class="section-tag">✦ لماذا نحن</div>
+      <h2 class="section-title">تجربة لا مثيل لها</h2>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">🚀</div>
+        <div class="feature-title">توصيل آمن وسريع</div>
+        <div class="feature-desc">نضمن وصول الأسماك بأمان عبر تغليف متخصص والتوصيل في نفس اليوم داخل المدينة</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🔬</div>
+        <div class="feature-title">أسماك معتنى بها</div>
+        <div class="feature-desc">جميع أسماكنا تمر بفترة حجر صحي ومراقبة دقيقة قبل البيع لضمان صحتها</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">💬</div>
+        <div class="feature-title">استشارة مجانية</div>
+        <div class="feature-desc">فريقنا المتخصص جاهز لمساعدتك في اختيار الأسماك المناسبة وإعداد الحوض المثالي</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">♻️</div>
+        <div class="feature-title">ضمان الأسماك</div>
+        <div class="feature-desc">نوفر ضمان استبدال لمدة ٧٢ ساعة لجميع الأسماك الحية في حال أي مشكلة صحية</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── CTA ─── -->
+  <section class="cta-section" id="contact">
+    <div class="section-tag">✦ هل أنت مستعد؟</div>
+    <h2 class="cta-title">ابدأ رحلتك<br>تحت الماء الآن</h2>
+    <p class="cta-desc">تواصل معنا عبر واتساب لرؤية أحدث الوافدين، حجز منتجاتك، أو الحصول على استشارة مجانية</p>
+    <a href="https://wa.me/962791234567" class="btn-primary" style="font-size:1.1rem; padding: 1rem 3rem;">
+      💬 واتساب
+    </a>
+  </section>
+
+  <!-- ─── FOOTER ─── -->
+  <footer>
+    <div class="logo" style="font-size:1.2rem;">
+      <div class="logo-icon" style="width:28px;height:28px;font-size:1rem;">🐟</div>
+      مصطفى<span>عمار</span>
+    </div>
+    <div>© 2025 مصطفى عمار — جميع الحقوق محفوظة</div>
+    <div style="display:flex; gap:1rem; color:var(--text-dim);">
+      <span>انستغرام</span>
+      <span>·</span>
+      <span>واتساب</span>
+    </div>
+  </footer>
+
+  <!-- ─── MODAL ─── -->
+  <div class="modal-overlay" id="modal-overlay" onclick="closeModal(event)">
+    <div class="modal" id="modal">
+      <div class="modal-img">
+        <img id="modal-img" src="" alt="" />
+        <div class="modal-img-overlay"></div>
+        <button class="modal-close" onclick="closeModalDirect()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-tag" id="modal-tag"></div>
+        <h2 class="modal-title" id="modal-title"></h2>
+        <p class="modal-desc" id="modal-desc"></p>
+        <div class="modal-specs" id="modal-specs"></div>
+        <div class="modal-price-row">
+          <div class="modal-price" id="modal-price"></div>
+          <div class="modal-stock"><div class="stock-dot"></div>متوفر في المخزون</div>
+        </div>
+        <div class="modal-actions">
+          <button class="modal-btn-main" onclick="contactWhatsApp()">💬 تواصل عبر واتساب</button>
+          <button class="modal-btn-sec">♡</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ── Cursor ── */
+    const cur = document.getElementById('cursor');
+    const ring = document.getElementById('cursor-ring');
+    let mx = 0, my = 0, rx = 0, ry = 0;
+    document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; cur.style.left = mx + 'px'; cur.style.top = my + 'px'; });
+    function animRing() {
+      rx += (mx - rx) * 0.12; ry += (my - ry) * 0.12;
+      ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+      requestAnimationFrame(animRing);
+    }
+    animRing();
+    document.querySelectorAll('a,button,.product-card,.cat-pill').forEach(el => {
+      el.addEventListener('mouseenter', () => { ring.style.width = '60px'; ring.style.height = '60px'; ring.style.borderColor = 'rgba(0,212,255,0.7)'; });
+      el.addEventListener('mouseleave', () => { ring.style.width = '36px'; ring.style.height = '36px'; ring.style.borderColor = 'rgba(0,212,255,0.4)'; });
+    });
+
+    /* ── Ocean Canvas ── */
+    const canvas = document.getElementById('ocean-canvas');
+    const ctx = canvas.getContext('2d');
+    let W, H;
+    function resize() { W = canvas.width = innerWidth; H = canvas.height = innerHeight; }
+    resize(); window.addEventListener('resize', resize);
+    const waves = Array.from({length: 5}, (_, i) => ({
+      y: H * (0.3 + i * 0.15), speed: 0.0003 + i * 0.0002,
+      amp: 30 + i * 15, freq: 0.003 + i * 0.001,
+      color: `rgba(0,${80 + i*20},${120 + i*15},${0.06 - i*0.008})`
+    }));
+    let t = 0;
+    function drawOcean() {
+      ctx.clearRect(0, 0, W, H);
+      waves.forEach(w => {
+        ctx.beginPath();
+        ctx.moveTo(0, w.y);
+        for (let x = 0; x <= W; x += 4) {
+          const y = w.y + Math.sin(x * w.freq + t * w.speed * 10000) * w.amp
+                     + Math.sin(x * w.freq * 2 + t * w.speed * 7000) * (w.amp * 0.4);
+          ctx.lineTo(x, y);
+        }
+        ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath();
+        ctx.fillStyle = w.color; ctx.fill();
+      });
+      t++;
+      requestAnimationFrame(drawOcean);
+    }
+    drawOcean();
+
+    /* ── Bubbles ── */
+    const bCont = document.getElementById('bubbles');
+    for (let i = 0; i < 22; i++) {
+      const b = document.createElement('div');
+      b.className = 'bubble';
+      const sz = 4 + Math.random() * 14;
+      b.style.cssText = `
+        width:${sz}px; height:${sz}px;
+        left:${Math.random() * 100}%;
+        animation-duration:${6 + Math.random() * 10}s;
+        animation-delay:${-Math.random() * 12}s;
+      `;
+      bCont.appendChild(b);
+    }
+
+    /* ── Products Data ── */
+    const products = [
+      {
+        id: 1, cat: 'tropical', featured: true,
+        name: 'سمكة المهرج - النيمو',
+        sub: 'Amphiprioninae — استوائية',
+        price: '٢٥ د.أ',
+        badge: 'الأكثر طلباً',
+        img: 'https://images.unsplash.com/photo-1535591273668-578e31182c4f?w=700&q=80',
+        desc: 'سمكة المهرج أو النيمو هي من أجمل أسماك الشعاب المرجانية وأكثرها شعبية. تعيش في علاقة تكافلية مع شقائق النعمان وتتميز بألوانها البرتقالية الزاهية وخطوطها البيضاء المميزة.',
+        specs: [['النوع', 'بحري'], ['الحجم', '٧-١١ سم'], ['درجة الحرارة', '٢٤-٢٧°م'], ['الصعوبة', 'متوسط']]
+      },
+      {
+        id: 2, cat: 'freshwater',
+        name: 'أسماك الغرامي الذهبي',
+        sub: 'Trichogaster trichopterus',
+        price: '٨ د.أ',
+        badge: null,
+        img: 'https://upload.wikimedia.org/wikipedia/commons/e/e1/Golden_gourami.jpg',
+        desc: 'الغرامي الذهبي سمكة مياه عذبة هادئة الطباع، مثالية للمبتدئين. تتميز بلونها الذهبي البرتقالي الجميل وطبيعتها السلمية مع باقي الأسماك.',
+        specs: [['النوع', 'مياه عذبة'], ['الحجم', '١٠-١٢ سم'], ['درجة الحرارة', '٢٢-٢٨°م'], ['الصعوبة', 'سهل']]
+      },
+      {
+        id: 3, cat: 'tropical',
+        name: 'سمكة الأسد الراية',
+        sub: 'Pterois volitans — نادرة',
+        price: '٦٥ د.أ',
+        badge: 'نادر',
+        img: 'https://shahbapress.net/wp-content/uploads/2022/01/1467198097609694500-1024x819.jpg',
+        desc: 'سمكة الأسد من أكثر أسماك الزينة إثارةً للإعجاب بزعانفها الشعاعية الرائعة وألوانها المخططة. تحتاج حوضاً خاصاً وعناية متخصصة.',
+        specs: [['النوع', 'بحري'], ['الحجم', '٢٠-٣٠ سم'], ['درجة الحرارة', '٢٢-٢٧°م'], ['الصعوبة', 'متقدم']]
+      },
+      {
+        id: 4, cat: 'tank',
+        name: 'حوض بانوراما ١٢٠ سم',
+        sub: 'زجاج مقسّى ٱحترافي',
+        price: '١٨٠ د.أ',
+        badge: 'جديد',
+        img: 'https://cdn.salla.sa/ZYZjoQ/872a9a61-9ee3-442b-a930-da9d52c3da2f-1000x562.5-1eF0OsA5TYFiikGORxwOsCa5o0M6rVQMtf8h4NKW.jpg',
+        desc: 'حوض بانوراما فاخر بزجاج مقسى شفاف عالي الجودة، يمنحك رؤية ٣٦٠ درجة لعالمك المائي. مزود بإضاءة LED متغيرة الألوان ونظام تصفية صامت.',
+        specs: [['الحجم', '١٢٠×٤٠×٥٠ سم'], ['السعة', '٢٤٠ لتر'], ['الإضاءة', 'LED ملون'], ['الفلتر', 'مدمج صامت']]
+      },
+      {
+        id: 5, cat: 'equipment',
+        name: 'سخان ذكي ٢٠٠ واط',
+        sub: 'تحكم دقيق بالحرارة',
+        price: '٢٢ د.أ',
+        badge: null,
+        img: 'https://m.media-amazon.com/images/I/61lO9nJxOiL._AC_SY300_SX300_QL70_ML2_.jpg',
+        desc: 'سخان ذكي بتحكم إلكتروني دقيق يحافظ على درجة حرارة ثابتة لحوضك. مزود بشاشة رقمية وحماية من الاحتراق عند انخفاض مستوى الماء.',
+        specs: [['القدرة', '٢٠٠ واط'], ['الحجم', 'حتى ٢٥٠ لتر'], ['الدقة', '±٠.٥°م'], ['الضمان', 'سنتان']]
+      },
+      {
+        id: 6, cat: 'food',
+        name: 'علف الجمبري المجفف',
+        sub: 'غذاء طبيعي عالي البروتين',
+        price: '٦ د.أ',
+        badge: null,
+        img: 'https://www.waterlife-feed.com/uploads/19824/the-best-freeze-dried-river-shrimp-food-forc1d7e.jpg',
+        desc: 'جمبري طبيعي مجفف ومجمّد، غني بالبروتين والأوميغا-٣. مناسب لمعظم أنواع أسماك الزينة ويعزز ألوانها الطبيعية.',
+        specs: [['البروتين', '٦٠٪'], ['الوزن', '١٠٠ غرام'], ['الصلاحية', '١٨ شهراً'], ['للأنواع', 'جميع الأنواع']]
+      },
+      {
+        id: 7, cat: 'freshwater',
+        name: 'أسماك الديسكس الملك',
+        sub: 'Symphysodon — نادرة',
+        price: '٤٥ د.أ',
+        badge: 'مميز',
+        img: 'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiUO_XTk-cA_IaBNu0v6clQ7FCHOVk9hAro50Q-0dY71PWx68ppR8YAS4xf_YfUrW74stB1dCjSEyu_oo5z1uSl_0nCuDurtAGruRf1JeF9VQaYzhNKF7h9fx69sVw7NI9Fu_XLK6ofQH-m/s1600/%25D8%25AF%25D9%258A%25D8%25B3%25D9%2583%25D8%25B3.jpg',
+        desc: 'سمكة الديسكس تُعدّ "ملكة أسماك المياه العذبة" بسبب شكلها القرصي الأنيق وألوانها الزاهية الرائعة. تحتاج اهتماماً خاصاً وماءً نقياً.',
+        specs: [['النوع', 'مياه عذبة'], ['الحجم', '١٥-٢٣ سم'], ['درجة الحرارة', '٢٨-٣٢°م'], ['الصعوبة', 'متقدم']]
+      },
+      {
+        id: 8, cat: 'equipment',
+        name: 'فلتر خارجي كانيستر',
+        sub: 'تصفية ثلاثية المراحل',
+        price: '٥٥ د.أ',
+        badge: null,
+        img: 'https://img-1.kwcdn.com/product/fancy/8ea34b53-744a-4141-83ef-ad505e354c1a.jpg?imageView2/2/w/500/q/80/format/avif',
+        desc: 'فلتر خارجي احترافي بتصفية ميكانيكية وبيولوجية وكيميائية ثلاثية المراحل. يضمن ماءً نقياً وبيئة صحية مثالية لأسماكك.',
+        specs: [['التدفق', '١٠٠٠ ل/س'], ['المناسب', 'حتى ٤٥٠ لتر'], ['الضوضاء', 'صامت جداً'], ['الضمان', '٣ سنوات']]
+      }
+    ];
+
+    let currentCat = 'all';
+
+    function filterCat(cat) {
+      currentCat = cat;
+      document.querySelectorAll('.cat-pill').forEach(p => p.classList.remove('active'));
+      event.target.classList.add('active');
+      renderProducts();
+    }
+
+    function renderProducts() {
+      const grid = document.getElementById('products-grid');
+      const filtered = currentCat === 'all' ? products : products.filter(p => p.cat === currentCat);
+      grid.innerHTML = '';
+      filtered.forEach((p, i) => {
+        const card = document.createElement('div');
+        card.className = 'product-card' + (p.featured && currentCat === 'all' ? ' featured' : '');
+        card.style.animationDelay = `${i * 0.07}s`;
+        card.style.opacity = '0';
+        card.style.animation = `fadeSlideDown 0.5s ${i * 0.06}s ease both`;
+        card.innerHTML = `
+          <div class="card-img-wrap">
+            <img src="${p.img}" alt="${p.name}" loading="lazy" />
+            <div class="card-category-badge">${categoryLabel(p.cat)}</div>
+            ${p.badge ? `<div class="card-badge-new">${p.badge}</div>` : ''}
+            <div class="card-overlay">
+              <div class="overlay-title">${p.name}</div>
+              <div class="overlay-desc">${p.desc.slice(0, 80)}...</div>
+              <div class="overlay-cta">اعرف المزيد
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+              </div>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="card-title">${p.name}</div>
+            <div class="card-sub">${p.sub}</div>
+            <div class="card-footer">
+              <div class="card-price">${p.price} <span>/ قطعة</span></div>
+              <div class="card-rating">★★★★★ <span style="color:var(--text-dim)">(${18 + i * 7})</span></div>
+            </div>
+          </div>
+        `;
+        card.addEventListener('click', () => openModal(p));
+        grid.appendChild(card);
+      });
+    }
+
+    function categoryLabel(cat) {
+      return { tropical: 'استوائية', freshwater: 'مياه عذبة', marine: 'بحرية', tank: 'أحواض', equipment: 'معدات', food: 'أغذية' }[cat] || cat;
+    }
+
+    function openModal(p) {
+      document.getElementById('modal-img').src = p.img;
+      document.getElementById('modal-img').alt = p.name;
+      document.getElementById('modal-tag').textContent = `${categoryLabel(p.cat)} · ${p.sub}`;
+      document.getElementById('modal-title').textContent = p.name;
+      document.getElementById('modal-desc').textContent = p.desc;
+      document.getElementById('modal-price').textContent = p.price;
+      const specsEl = document.getElementById('modal-specs');
+      specsEl.innerHTML = p.specs.map(([k, v]) => `
+        <div class="spec-item">
+          <div class="spec-key">${k}</div>
+          <div class="spec-val">${v}</div>
+        </div>`).join('');
+      document.getElementById('modal-overlay').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal(e) {
+      if (e.target === document.getElementById('modal-overlay')) closeModalDirect();
+    }
+    function closeModalDirect() {
+      document.getElementById('modal-overlay').classList.remove('open');
+      document.body.style.overflow = '';
+    }
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModalDirect(); });
+
+    function contactWhatsApp() {
+      const title = document.getElementById('modal-title').textContent;
+      window.open(`https://wa.me/962791234567?text=${encodeURIComponent('مرحباً، أريد الاستفسار عن: ' + title)}`, '_blank');
+    }
+
+    renderProducts();
+  </script>
+</body>
+</html>
